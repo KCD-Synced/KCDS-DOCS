@@ -308,6 +308,13 @@ On the server, the mod's items are like the game's own: `Inventory.add`, shops, 
 clothing's armour type, which the mod's `CharacterComponent` patch gives, or the game's clothing it derives from. A
 row with the GUID of one of the game's items changes that item for everyone, as the mod does.
 
+The player's game merges a `CharacterComponent` patch into the game's own clothing table at its start: each node of
+the patch goes into the game's node of the same tag and `Name` under the same parent, and a node the game does not
+have is added there whole. So the patch names the path down to its new clothing as the game's table has it
+(`Male` > `Clothing` > `Torso` > `Cloth` > `Tunic` > `TunicShort`, each `Name` as in `CharacterComponent.xml`), and
+the new clothing inherits that path's values, such as the folder its model paths start from. A node whose `Name` the
+game's table does not have on that path starts a branch of its own, and its clothing has none of those values.
+
 - Patches of the recipe and workpiece tables (`AlchemyRecipe__`, `BlacksmithRecipes__`, `BlacksmithWorkpieces__`)
   need no restart: they load while the game runs; see [Crafting](crafting.md).
 - A mod that replaces a whole table (`item.xml` instead of `item__mymod.xml`) is not supported: ask its author for
