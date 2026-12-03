@@ -275,6 +275,7 @@ The catalogue is built from the game's level files by `Dev/tools/areas/build_lev
 | `collision`        | `true` adds invisible walls; see below; default `false`                                        |
 | `wallBottom`, `wallTop` | with `collision`, closes a box or shape at the bottom or top; default `false`             |
 | `wallThickness`    | wall thickness in metres, centred on the outline; 0.05 to 2; default `0.2`                     |
+| `wallSurface`      | what the walls are made of, for footsteps and landings on them; see below; default `'default'` |
 
 Z is up. A change from `create`, `setShape` or `enabled` is evaluated once your code returns, so its events come after you
 have the area. `destroy` fires exits immediately.
@@ -287,6 +288,10 @@ box or shape.
 
 The walls follow the area. `setShape` moves them, `enabled = false` removes them, `dimension` limits them to that dimension,
 and `destroy` removes them. They belong to the area and are not props, so `Prop.all()` does not list them.
+
+`wallSurface` sets what the walls sound like when someone walks, lands or hits on them: `'default'` (plain ground),
+`'wood'`, `'stone'`, `'soil'`, `'grass'`, `'gravel'`, `'mud'`, `'road'`, `'metal'`, `'fabric'`, `'thatch'`, `'plaster'`
+or `'water'`. A lid over a wooden pyre, for example, takes `wallSurface: 'wood'`. Another name throws a `TypeError`.
 
 A shape needs a `height` above the wall thickness and edges that do not cross. A box or sphere too small for the thickness is
 refused. In these cases, `create` throws a `RangeError` and `setShape` returns `false`. Level areas cannot have walls.
@@ -378,7 +383,7 @@ Events.On("playerCommand", (Player player, string command) =>
 `'TriggerArea'`, `'SmartAreaShape'`, `'box'`, `'sphere'` or `'shape'`.
 
 **Read and write:** `enabled`. On a script area, also `name`, `labels`, `metadata`, `dimension`, `position`, `rotation`,
-`collision`, `wallBottom`, `wallTop` and `wallThickness`.
+`collision`, `wallBottom`, `wallTop`, `wallThickness` and `wallSurface`.
 
 **Methods:**
 
