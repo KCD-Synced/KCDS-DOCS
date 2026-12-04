@@ -101,6 +101,7 @@ If a setting is given in several places, the first of these wins:
 | `npcHouses`                           | `KCDS_SERVER_NPC_HOUSES`           | `true`                                     | the level's people own houses; `false`: at night they walk out of the map along its roads and come back in the morning; see [Where the people spend the night](npcs.md#where-the-people-spend-the-night) |
 | `beehiveHoney`                        | `KCDS_SERVER_BEEHIVE_HONEY`        | `true`                                     | the level's beehives hold 10 honey that grows back; `false`: they hold only what your resources add; see [Beehives](stashes.md#beehives) |
 | `horseTownLimit`                      | `KCDS_SERVER_HORSE_TOWN_LIMIT`     | `true`                                     | ridden horses only trot in towns, as in the game (a spur gets the rider's "speeding" remark); `false`: they keep every gait, the gallop too, everywhere (since 1.2.1) |
+| `blockedScripts`                      | `KCDS_SERVER_BLOCKED_SCRIPTS`      | none                                       | the game's own quest scripts that never start in the players' games; see [The game's own scripts](#the-games-own-scripts) |
 | `adminPort`, `adminPassword`, `adminBind`, `adminTlsCert`, `adminTlsKey` | `KCDS_ADMIN_*` | off, -, `127.0.0.1`      | [KCDS-Admin](#kcds-admin)                                |
 | `restartTimes`                        | `KCDS_RESTART_TIMES`               | none                                       | daily restarts, such as `["06:00", "18:00"]`             |
 | `luaCallLimit`                        | `KCDS_LUA_CALL_LIMIT`              | `5`                                        | seconds a call into a server Lua script may run, 1 to 600 ([Lua](/docs/lua)) |
@@ -110,6 +111,34 @@ If a setting is given in several places, the first of these wins:
 
 An unknown key, or a value of the wrong type, is reported at startup and ignored. The log line `CONFIG server.json: N settings` says how many the
 file set.
+
+### The game's own scripts
+
+The game's own scripts run in every player's game: its quests and side quests, with their triggers, cutscenes
+and dialogs. KCDS already hides the game's story cutscenes, but a quest's script still runs where a player
+walks into it. Falling into a certain mine shaft in the Kutná Hora region, for example, starts the side quest of that
+shaft (`kutnohorsko::tarasMura`) for the player.
+
+`blockedScripts` lists the scripts that never start in a player's game on this server. Each is a folder of the
+game's quests, written with `::` or `/` between its parts, and blocks that folder with everything in it:
+
+```json
+{
+  "blockedScripts": ["kutnohorsko::tarasMura", "kutnohorsko/eventPlaces/ksta_tarasMura1"]
+}
+```
+
+The folders are those under `Quests/Final/Barbora/` in the game's `Data/Scripts.pak` (a zip file), so
+`kutnohorsko::tarasMura` is `Quests/Final/Barbora/kutnohorsko/tarasMura`. The game's own `brambora::Barbora::`
+in front is allowed and left out. A path takes letters, digits and `_`, up to 160 characters, and a server takes
+up to 64 paths; any other path stops the server with a message. The environment variable takes the paths
+separated by commas.
+
+- The server logs `WORLD the game's scripts <path> do not start` for each path, and a player's game logs
+  `CAMPAIGN the game's scripts <module> not started` for each script it kept from starting.
+- The scripts are kept from starting as the world loads, so a change needs a server restart.
+- Block quest folders only. The game's world systems are scripts too (`utils`, `open_world`), and a world
+  without them can break.
 
 ## The server browser
 
