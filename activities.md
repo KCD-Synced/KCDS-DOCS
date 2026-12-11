@@ -96,6 +96,10 @@ the dice, from any distance, until the match ends or `Dice.endSpectate(player)`.
 A match ends when someone reaches the target score, or with one of these reasons: `gaveUp`, `left`,
 `timedOut` (3 minutes without a move), `failed`, or `stopped` (from `Dice.stop(match)`).
 
+A player who passes without keeping any die of the throw busts, as in the game: the turn's points are lost
+and the other player throws next. `diceMove` reports it as a `pass` with `heldMask` 0, then `diceTurnEnd`
+follows with the bust.
+
 To look things up, use `Dice.tables()`, `Dice.kinds()`, `Dice.badges()` and `Dice.gameOf(playerId)`.
 
 ### A match against an NPC

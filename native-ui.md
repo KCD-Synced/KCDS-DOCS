@@ -252,6 +252,31 @@ kcds.ui.NativeUI.setMenuEnabled("map", false)
 NativeUI.SetMenuEnabled("map", false);
 ```
 
+`closeMenu()` (since 1.3.1) closes what of the game's menu is open now: the Esc menu, from any of its
+pages, and the menu's screens such as the inventory, the map or the journal. It returns false when
+neither is open. The game closes them on its next frame, and `nativeMenuClosed` and `nativeScreenClosed`
+follow. Use it when something happens to the player that a menu must not hide, such as being tied up:
+
+```js
+// client
+kcds.ui.NativeUI.closeMenu();
+```
+
+```ts
+// client
+kcds.ui.NativeUI.closeMenu();
+```
+
+```lua
+-- client
+kcds.ui.NativeUI.closeMenu()
+```
+
+```cs
+// client
+NativeUI.CloseMenu();
+```
+
 ## Adding a button to the Esc menu
 
 Your button appears in the game's style above "Report a bug", each time the player opens the menu:
