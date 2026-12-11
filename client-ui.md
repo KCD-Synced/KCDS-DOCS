@@ -117,6 +117,11 @@ Parts include `Compass`, `Stats`, `QAMWeapon`, `QAMFood`, `Subtitles`, `InfoText
 compass in a fight. Hide it when players should not see how hurt the other is:
 `kcds.ui.Hud.setHudPart('OpponentHealth', false)`.
 
+`SpeakerName` (since 1.3.1) is the speaker's name before the subtitles, the game's own setting "Speaker name".
+While a resource hides it, the setting is held off and the player cannot turn it on in the game's settings. They
+get their own choice back when no resource hides it or they leave the server:
+`kcds.ui.Hud.setHudPart('SpeakerName', false)`.
+
 ### The crosshair while aiming
 
 `Cursor` holds the crosshair and the melee combat star together. Three of its parts can be set on their own:
