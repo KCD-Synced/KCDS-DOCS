@@ -210,19 +210,19 @@ it with `frozen` or orders, and it clears automatically if the NPC dies. Pass `n
 `{ at, position, length }` or `null` from `npc.tether`.
 
 ```js
-cow.setTether({ x: 512.4, y: 1288.1, z: 31.8 }, { length: 2.0 });
+npc.setTether({ x: 512.4, y: 1288.1, z: 31.8 }, { length: 2.0 });
 ```
 
 ```ts
-cow.setTether({ x: 512.4, y: 1288.1, z: 31.8 }, { length: 2.0 });
+npc.setTether({ x: 512.4, y: 1288.1, z: 31.8 }, { length: 2.0 });
 ```
 
 ```lua
-cow:setTether({ x = 512.4, y = 1288.1, z = 31.8 }, { length = 2.0 })
+npc:setTether({ x = 512.4, y = 1288.1, z = 31.8 }, { length = 2.0 })
 ```
 
 ```cs
-cow.SetTether(new { x = 512.4, y = 1288.1, z = 31.8 }, new { length = 2.0 });
+npc.SetTether(new { x = 512.4, y = 1288.1, z = 31.8 }, new { length = 2.0 });
 ```
 
 ### Sitting and lying down
