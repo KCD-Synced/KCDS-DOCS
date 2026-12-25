@@ -130,19 +130,19 @@ physically, so pair it with `hold()` or `frozen`. Pass `null` to untie it, and r
 from `horse.tether`.
 
 ```js
-pebbles.setTether({ x: 512.4, y: 1288.1, z: 32.1 }, { length: 1.8 });
+horse.setTether({ x: 512.4, y: 1288.1, z: 32.1 }, { length: 1.8 });
 ```
 
 ```ts
-pebbles.setTether({ x: 512.4, y: 1288.1, z: 32.1 }, { length: 1.8 });
+horse.setTether({ x: 512.4, y: 1288.1, z: 32.1 }, { length: 1.8 });
 ```
 
 ```lua
-pebbles:setTether({ x = 512.4, y = 1288.1, z = 32.1 }, { length = 1.8 })
+horse:setTether({ x = 512.4, y = 1288.1, z = 32.1 }, { length = 1.8 })
 ```
 
 ```cs
-pebbles.SetTether(new { x = 512.4, y = 1288.1, z = 32.1 }, new { length = 1.8 });
+horse.SetTether(new { x = 512.4, y = 1288.1, z = 32.1 }, new { length = 1.8 });
 ```
 
 ### Tack

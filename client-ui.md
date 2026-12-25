@@ -194,7 +194,7 @@ or fades out the part, when a resource hides it with `setHudPart`, or while knoc
 // client
 kcds.core.Events.on('nativeHudShown', (part, shown) => {
   if (part === 'vitals') {
-    myVitalsView.setVisible(shown);
+    console.log(`vitals shown: ${shown}`);
   }
 });
 ```
@@ -203,7 +203,7 @@ kcds.core.Events.on('nativeHudShown', (part, shown) => {
 // client
 kcds.core.Events.on('nativeHudShown', (part: string, shown: boolean) => {
   if (part === 'vitals') {
-    myVitalsView.setVisible(shown);
+    console.log(`vitals shown: ${shown}`);
   }
 });
 ```
@@ -212,7 +212,7 @@ kcds.core.Events.on('nativeHudShown', (part: string, shown: boolean) => {
 -- client
 kcds.core.Events.on("nativeHudShown", function(part, shown)
   if part == "vitals" then
-    myVitalsView:setVisible(shown)
+    print("vitals shown: " .. tostring(shown))
   end
 end)
 ```
@@ -223,7 +223,7 @@ Events.On("nativeHudShown", (string part, bool shown) =>
 {
     if (part == "vitals")
     {
-        myVitalsView.SetVisible(shown);
+        Log.Info($"vitals shown: {shown}");
     }
 });
 ```
