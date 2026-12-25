@@ -201,6 +201,30 @@ While `moveTo`, `follow`, `flee` or `patrol` moves it, its brain rests: an NPC i
 activity of the game's own breaks it off and goes, instead of sliding away still talking. The brain runs again when the order
 ends (`hold()` or done).
 
+### Tethering
+
+`npc.setTether(point, { at, length }?)` (since 1.3.3) ties an NPC or animal with a rope from its head, or the joint
+`at`, to a point in the world, such as a cow at a post. Everyone sees it, including late joiners; it hangs when the
+body stands near and pulls straight at `length`. The rope is drawn only and does not hold the body physically, so pair
+it with `frozen` or orders, and it clears automatically if the NPC dies. Pass `null` to untie it, and read
+`{ at, position, length }` or `null` from `npc.tether`.
+
+```js
+cow.setTether({ x: 512.4, y: 1288.1, z: 31.8 }, { length: 2.0 });
+```
+
+```ts
+cow.setTether({ x: 512.4, y: 1288.1, z: 31.8 }, { length: 2.0 });
+```
+
+```lua
+cow:setTether({ x = 512.4, y = 1288.1, z = 31.8 }, { length = 2.0 })
+```
+
+```cs
+cow.SetTether(new { x = 512.4, y = 1288.1, z = 31.8 }, new { length = 2.0 });
+```
+
 ### Sitting and lying down
 
 `npc.useObject(object, { place, side })` makes an NPC sit on a seat or lie on a bed of a

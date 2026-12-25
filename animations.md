@@ -141,7 +141,7 @@ player.StopAnimation(); // or new { standUp = true } to get up the game's way
 | Option         | Meaning                                                                       |
 | -------------- | ----------------------------------------------------------------------------- |
 | `tags`         | the fragment's tags, from the catalogue                                       |
-| `clip`         | a clip by name, with an empty fragment: one of the game's, or a `.caf` your resource ships |
+| `clip`         | a clip by name, with an empty fragment: one of the game's, or a `.caf` your resource ships; without `upperBody` it moves the whole body, legs included, for men and women alike |
 | `loop`         | repeats directly, with no idle stance between passes, until `stopAnimation` or the next `playAnimation` |
 | `upperBody`    | plays on arms, spine and head only, so the legs keep walking and moving does not end it; plays the fragment's `clip`, so a fragment without one is refused; takes no `lockMovement` |
 | `gravity`      | `false` keeps the body where the script puts it; when the animation ends, the body is put on the ground below it and falls again |
@@ -670,7 +670,8 @@ player.SetExpression(""); // back to the game's own face
 The fragments are `FE_Default`, `FE_DialogueIdle` and `FE_DialogueSpeaking`. Put a mood in `tags`, such as `angry`, `arogant`, `drunk`, `happy`, `nervous`,
 `pensive`, `sad`, `injured`, `combat`, or `FE_Sleeping` for closed eyes. `Animations.list('FE_')` lists them all.
 
-The face keeps the expression alongside whatever the body plays, until the next one or `''`. A player who reconnects to the world gets it again.
+The face keeps the expression alongside whatever the body plays, until the next one or `''`. Other players see it too
+(since 1.3.3), including players who join or stream in later, and a player who reconnects to the world gets it again.
 
 ## Talking
 

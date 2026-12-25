@@ -43,8 +43,9 @@ ActionHint.Create(
 ```
 
 **Keys:** a hint sits on one of the game's controls: `primary_action`, `attack_special`, `torch`,
-`companion_interaction`, `distract` or `jump`. Or it can use `script_action`, a free key KCDS keeps for scripts
-(U). The newest hint on a control is the one shown.
+`companion_interaction`, `distract`, `jump` or `move_forward` (W, since 1.3.3). Or it can use `script_action`, a
+free key KCDS keeps for scripts (U). The newest hint on a control is the one shown. Hints on bound keys also fire
+while `lockRotation` is active.
 
 **An enabled hint takes over its key.** The game's action on that key does not run, so E puts down no sack and
 starts no talk. The game's prompts on that key (Talk, Loot, Pickpocket behind a player) are not drawn next to it. A
@@ -57,6 +58,12 @@ press, for example "Release" right after "Put in the pillory". `kcds.world.World
 has more, each player gets the 255 nearest to them, picked again every second as they move, so you do not have to
 narrow them yourself with `setPlayers`. A hint on a level entity by name, whose place the server does not know, comes
 after the hints whose place it knows.
+
+**Several world interactions on one key:** when a player aims at more than one `World.addInteraction` press interaction
+on the same key (since 1.3.3), they appear together as one choice of up to six entries, drawn like `ActionMenu`
+(`Load · [Unload] · Lock`). The mouse wheel moves the mark when no `ActionMenu` is open, and pressing the key fires
+only the marked interaction. Hold interactions still show one hint per key, and a client `ActionHint` on the key takes
+precedence.
 
 ## A press and a hold on one key
 

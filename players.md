@@ -353,9 +353,11 @@ Events.On("playerDied", (Player player, Player killer, string reason, double epi
 
 **Harm before it lands:** `playerHarm(player, harm)` asks before an NPC's blow, a fall, fire or a collision takes a
 player's health. Return `false` to refuse it, or set `harm.damage` (0 takes none). `harm.reason` and `harm.bodyPart` are
-as in `playerDamage`, and `harm.attacker` is the NPC that struck, or null. The player's game waits for the answer (a
-round trip to the server), so keep the handler short. While no resource handles `playerHarm` nothing waits. Bleeding,
-poison and starvation are never asked about, and another player's blow comes as `playerHit`.
+as in `playerDamage`, and `harm.attacker` is the NPC that struck, or null. For a collision or trample from a horse
+(since 1.3.3), `harm.reason` is `'collision'`, `harm.horse` is the horse and `harm.rider` is its rider (or null), and
+`playerDamage` receives the horse as its sixth argument with its rider as `attacker`. The player's game waits for the
+answer (a round trip to the server), so keep the handler short. While no resource handles `playerHarm` nothing waits.
+Bleeding, poison and starvation are never asked about, and another player's blow comes as `playerHit`.
 
 ```js
 // A safe town: no fall damage, and the town's NPCs strike at half strength.

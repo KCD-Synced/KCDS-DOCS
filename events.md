@@ -218,7 +218,7 @@ an example. Server scripts hear these unless marked (client), or (both) for both
 | ----------------------- | -------------------------------------------- | --------------------------------------------------- |
 | `playerAttack`          | `player, opponent`                           | The server accepted a melee swing at another player. |
 | `playerCombatCancelled` | `player, opponent`                           | `player.stopFight` ended melee combat.              |
-| `playerDamage`          | `player, attacker, amount, bodyPart, reason` | A player's game took health off them.               |
+| `playerDamage`          | `player, attacker, amount, bodyPart, reason, horse` | A player's game took health off them (`horse` is set for a horse collision or trample, with its rider as `attacker`). |
 | `playerDied`            | `player, killer, reason`                     | A player was knocked out.                           |
 | `playerHarm`            | `player, harm`                               | An NPC's blow, a fall, fire or a collision is about to take health. |
 | `playerHit`             | `player, attacker, hit`                      | Another player's blow or shot is about to take health. |
@@ -559,6 +559,7 @@ an example. Server scripts hear these unless marked (client), or (both) for both
 | `mapWaypointCleared` (client)      | `position, mapId`          | The local player removed their waypoint.          |
 | `mapWaypointSet` (client)          | `position, mapId, moved`   | The local player set or moved their waypoint.     |
 | `monologueSuppressed` (client)     | `text, textKey`            | KCDS silenced one of the character's remarks.     |
+| `nativeHudShown` (client)          | `part, shown`              | A part of the game's HUD (`'hud'`, `'vitals'` or `'compass'`) showed or hid (`Hud.isShown`). |
 | `nativeMenuClosed` (client)        |                            | The game's Esc menu closed.                       |
 | `nativeMenuOpened` (client)        |                            | The game's Esc menu opened.                       |
 | `nativeScreenClosed` (client)      | `name`                     | One of the game's own screens went away (`NativeUI.openScreens`). |
