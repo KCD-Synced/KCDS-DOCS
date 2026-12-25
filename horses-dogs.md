@@ -123,6 +123,28 @@ at a pace by the distance unless you give one. With `rope: true` everyone sees a
 leader's right hand, hanging when they are close and pulling straight as they walk off. `following` reads the target,
 and `hold()` ends it, rope included.
 
+`setTether(point, { at, length }?)` (since 1.3.3) ties the horse with a rope from its head (the bit), or the joint `at`,
+to a point in the world such as a post, fence or trough. Everyone sees it, including late joiners; it hangs while the
+horse stands near and pulls straight at `length`. Like the lead rope, it is drawn only and does not hold the horse
+physically, so pair it with `hold()` or `frozen`. Pass `null` to untie it, and read `{ at, position, length }` or `null`
+from `horse.tether`.
+
+```js
+pebbles.setTether({ x: 512.4, y: 1288.1, z: 32.1 }, { length: 1.8 });
+```
+
+```ts
+pebbles.setTether({ x: 512.4, y: 1288.1, z: 32.1 }, { length: 1.8 });
+```
+
+```lua
+pebbles:setTether({ x = 512.4, y = 1288.1, z = 32.1 }, { length = 1.8 })
+```
+
+```cs
+pebbles.SetTether(new { x = 512.4, y = 1288.1, z = 32.1 }, new { length = 1.8 });
+```
+
 ### Tack
 
 `gear` is `{ saddle, head, torso, shoe }`, with item class names or `null` for empty. It is the same on

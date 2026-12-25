@@ -122,6 +122,33 @@ While a resource hides it, the setting is held off and the player cannot turn it
 get their own choice back when no resource hides it or they leave the server:
 `kcds.ui.Hud.setHudPart('SpeakerName', false)`.
 
+### Limiting NPC name distance
+
+`Hud.setNpcNameRange(range)` (since 1.3.3) sets how close a person (an NPC or another player) must be before the
+game draws their name in the HUD's bottom-right corner, from 0.5 to 50 metres. Further away the corner shows no
+name while interaction prompts stay at the game's normal reach. Pass `null` for the game's own reach again, and
+read the current distance with `Hud.npcNameRange()`. Each session starts with the game's own reach.
+
+```js
+// client
+kcds.ui.Hud.setNpcNameRange(2.5);
+```
+
+```ts
+// client
+kcds.ui.Hud.setNpcNameRange(2.5);
+```
+
+```lua
+-- client
+kcds.ui.Hud.setNpcNameRange(2.5)
+```
+
+```cs
+// client
+Hud.SetNpcNameRange(2.5);
+```
+
 ### The crosshair while aiming
 
 `Cursor` holds the crosshair and the melee combat star together. Three of its parts can be set on their own:
@@ -157,6 +184,49 @@ For anything else that should follow the aim, `LocalPlayer.aiming` reads it and 
 the game window, read from the game's own HUD, so it follows the resolution and the HUD's scale. Use it to place
 your own elements next to the game's: `'vitals'` is the health and stamina frame at the bottom. It is `null` while
 the part is not shown.
+
+`Hud.isShown(part)` (since 1.3.3) says whether the game is drawing `'hud'` (the whole HUD), `'vitals'` (the health
+and stamina frame) or `'compass'` right now, without waiting for the game. It returns `false` when the game hides
+or fades out the part, when a resource hides it with `setHudPart`, or while knocked out. Listen to the client event
+`nativeHudShown(part, shown)` to hide or show your own HUD elements in step with it.
+
+```js
+// client
+kcds.core.Events.on('nativeHudShown', (part, shown) => {
+  if (part === 'vitals') {
+    myVitalsView.setVisible(shown);
+  }
+});
+```
+
+```ts
+// client
+kcds.core.Events.on('nativeHudShown', (part: string, shown: boolean) => {
+  if (part === 'vitals') {
+    myVitalsView.setVisible(shown);
+  }
+});
+```
+
+```lua
+-- client
+kcds.core.Events.on("nativeHudShown", function(part, shown)
+  if part == "vitals" then
+    myVitalsView:setVisible(shown)
+  end
+end)
+```
+
+```cs
+// client
+Events.On("nativeHudShown", (string part, bool shown) =>
+{
+    if (part == "vitals")
+    {
+        myVitalsView.SetVisible(shown);
+    }
+});
+```
 
 The KCD2 Synced watermark is not a part: the client draws it last, over the game's HUD and every web view, and
 nothing turns it off. The [Server hosting rules](/server-rules) forbid hiding or covering it in any other way.
@@ -318,80 +388,42 @@ Hud.SetCharacterStats(new
 
 ### Your own icon on a stat row
 
-A stat you `set` keeps the game's icon. To show your own, load a picture into the row's icon with
-[NativeElement](/docs/api/nativeelement)`.load` once the panel is open: the inventory's character panel is the
-element `ApseCharacter`, and the game fills it again each time it opens. Each stat keeps its row clip, also when
-`hide` moves it up:
-
-| Stat       | Icon clip                                        |
-| ---------- | ------------------------------------------------ |
-| `health`   | `main.stats.soulProperties.soulProperty1.icon`   |
-| `exhaust`  | `main.stats.soulProperties.soulProperty2.icon`   |
-| `hunger`   | `main.stats.soulProperties.soulProperty3.icon`   |
-| `charisma` | `main.stats.soulProperties.soulProperty4.icon`   |
-| `rsb`      | `main.stats.soulProperties.soulProperty5.icon`   |
-| `evi`      | `main.stats.soulProperties.soulProperty6.icon`   |
-| `con`      | `main.stats.soulProperties.soulProperty7.icon`   |
-| `noi`      | `main.stats.soulProperties.soulProperty8.icon`   |
-| `strength` | `main.stats.soulProperties.soulProperty9.icon`   |
-| `agility`  | `main.stats.soulProperties.soulProperty10.icon`  |
-| `vitality` | `main.stats.soulProperties.soulProperty11.icon`  |
-| `speech`   | `main.stats.soulProperties.soulProperty12.icon`  |
-
-The picture is a `.dds` your resource lists in the manifest's `files` (`"files": ["icons/*.dds"]`), named by its
-path in the resource. A square picture of 64 x 64 pixels shows at the size of the game's own icon.
+A stat you `set` keeps the game's icon unless you pass `icon` (since 1.3.3): a `.dds` your resource lists in the
+manifest's `files` (`"files": ["icons/*.dds"]`), named by its path in the resource, or an `img://` address from the
+game's files. A square picture of 64 x 64 pixels shows at the size of the game's own icon. Omitting `icon` brings
+the game's own icon back. Icons apply to the inventory character panel only; the Player screen's `list` has no icons.
 
 ```js
 // client: thirst in place of speech, with its own icon
-kcds.ui.Hud.setCharacterStats({ set: [{ stat: 'speech', label: 'Thirst', value: 40 }] });
-
-kcds.core.Events.on('nativeScreenOpened', (name) => {
-  if (name === 'ApseCharacter') {
-    kcds.ui.NativeUI.element('ApseCharacter').load(
-      'main.stats.soulProperties.soulProperty12.icon',
-      'icons/thirst.dds',
-    );
-  }
+kcds.ui.Hud.setCharacterStats({
+  set: [{ stat: 'speech', label: 'Thirst', value: 40, icon: 'icons/thirst.dds' }],
 });
 ```
 
 ```ts
 // client: thirst in place of speech, with its own icon
-kcds.ui.Hud.setCharacterStats({ set: [{ stat: 'speech', label: 'Thirst', value: 40 }] });
-
-kcds.core.Events.on('nativeScreenOpened', (name: string) => {
-  if (name === 'ApseCharacter') {
-    kcds.ui.NativeUI.element('ApseCharacter').load(
-      'main.stats.soulProperties.soulProperty12.icon',
-      'icons/thirst.dds',
-    );
-  }
+kcds.ui.Hud.setCharacterStats({
+  set: [{ stat: 'speech', label: 'Thirst', value: 40, icon: 'icons/thirst.dds' }],
 });
 ```
 
 ```lua
 -- client: thirst in place of speech, with its own icon
-kcds.ui.Hud.setCharacterStats({ set = { { stat = "speech", label = "Thirst", value = 40 } } })
-
-kcds.core.Events.on("nativeScreenOpened", function(name)
-  if name == "ApseCharacter" then
-    kcds.ui.NativeUI.element("ApseCharacter"):load("main.stats.soulProperties.soulProperty12.icon", "icons/thirst.dds")
-  end
-end)
+kcds.ui.Hud.setCharacterStats({
+  set = { { stat = "speech", label = "Thirst", value = 40, icon = "icons/thirst.dds" } },
+})
 ```
 
 ```cs
 // client: thirst in place of speech, with its own icon
-Hud.SetCharacterStats(new { set = new[] { new { stat = "speech", label = "Thirst", value = 40 } } });
-
-Events.On("nativeScreenOpened", (string name) =>
+Hud.SetCharacterStats(new
 {
-    if (name == "ApseCharacter")
-    {
-        NativeUI.Element("ApseCharacter").Load("main.stats.soulProperties.soulProperty12.icon", "icons/thirst.dds");
-    }
+    set = new[] { new { stat = "speech", label = "Thirst", value = 40, icon = "icons/thirst.dds" } },
 });
 ```
+
+For other screens, [NativeElement](/docs/api/nativeelement)`.load(clip, picture)` loads a `.dds` or `img://`
+picture into a clip once the screen opens and returns `true` when an instance of the element had that clip.
 
 ## Screen effects
 
