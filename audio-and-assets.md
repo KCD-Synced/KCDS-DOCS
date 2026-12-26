@@ -237,9 +237,14 @@ Keep in mind:
 
 - A joining player's game puts these files in before it loads the world, so even the level's own objects,
   such as a sign in a town, use yours. Joining waits for the server's client resources for up to two minutes.
+- Rejoining after the server's `replace/` or `stream/` files change mounts the changed and added files in a
+  new pack (including updated startup table patches saved for the next start), without restarting the game.
+  Removed files stay mounted until the player restarts their game.
 - A resource started while players are already in the world reaches only what their games load afterwards. A
   model or texture already loaded stays as it was until the game loads it again, at the latest when they join
   again.
+- In-memory packs deduplicate unchanged content so rejoins do not duplicate memory, and share a startup
+  backing budget set by `KCDS_MEMORY_PAK_MIB` (512 MiB by default).
 - `kcds.core.Assets.has` does not count replaced files.
 - Every player who joins downloads these files, so replace only what your server needs.
 
@@ -300,7 +305,8 @@ resources/
 
 The game reads its tables only when it starts. A player joining for the first time sees "This server has game data of
 its own (perks, items or clothing). Restart the game to have them." Their game keeps the server's table patches in
-`%LOCALAPPDATA%\KCDS\startup-tables\` and loads them with its own tables at every later start for that server. The
+`%LOCALAPPDATA%\KCDS\startup-tables\` and loads them with its own tables at every later start for that server;
+rejoining after a table patch changes saves the updated patch for the next start too. The
 models and textures arrive with the other `replace/` files when the player joins.
 
 On the server, the mod's items are like the game's own: `Inventory.add`, shops, stashes, the ground and

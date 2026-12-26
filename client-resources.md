@@ -47,6 +47,12 @@ removes the least recently used files first. Rejoining the server, after a resta
 unchanged files from this cache. Each file is checked against its hash before use, and a damaged or changed one
 downloads again. Changed files download before the new version starts.
 
+When a player leaves to the main menu and joins again after a server's `replace/` or `stream/` files have
+changed, their game mounts the changed and added files in a fresh pack (and keeps updated startup table
+patches for the next game start); removed files still need a game restart to disappear. In-memory resource
+packs deduplicate unchanged content and share a backing memory budget controlled by the optional
+`KCDS_MEMORY_PAK_MIB` environment variable (512 MiB by default).
+
 <!-- only sealed -->
 What a player's game has opened can still be read from its memory while it runs: sealing stops
 copying files out of the cache and reusing them, not a determined attacker with a debugger.

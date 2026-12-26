@@ -195,7 +195,8 @@ You can give an order right after `Npc.create`, and it waits for a player's game
 a walk at first, so it is retried for a few seconds before `npcIntentDone` reports failure.
 
 A walking NPC (`moveTo`, `flee` and a patrol's legs) steps around a player or another NPC standing in its way, passing about
-1.5 m beside it, and then walks on to where it was going.
+1.5 m beside it, and then walks on to where it was going. Navmesh path queries handle full-length routes safely (up to
+2,048 corners) and are time-sliced across engine frames so NPC `moveTo` routing does not stall the frame.
 
 While `moveTo`, `follow`, `flee` or `patrol` moves it, its brain rests: an NPC in the middle of a conversation or another
 activity of the game's own breaks it off and goes, instead of sliding away still talking. The brain runs again when the order
@@ -515,7 +516,8 @@ or is replaced by another order plays nothing.
 
 To plan a walk yourself, a client script asks its game's navmesh: `Terrain.findPath(from, to)` answers
 `{ reaches, points }`, the way the game's NPCs would walk it (`reaches` is `false` when the goal cannot be
-walked to, and the points end where the search came nearest), and `Terrain.nearestWalkable(at, reach)` the
+walked to, and the points end where the search came nearest; routes up to 2,048 corners are returned safely),
+and `Terrain.nearestWalkable(at, reach)` the
 nearest point where an NPC can stand. Both answer `null` where the navmesh is not loaded in that game.
 
 ## Looks, loot and interaction
