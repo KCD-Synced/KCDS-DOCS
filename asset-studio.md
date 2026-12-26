@@ -24,6 +24,13 @@ You can also start the game with KCDS's development launcher yourself, which run
 its developer mode. Set both `KCDS_WORLD_ARCHITECT=1` and `KCDS_ASSET_STUDIO=1` in its
 environment. Without the developer mode, neither setting does anything.
 
+The studio never writes to the game's `Data\Levels` folder: it registers its level from a
+KCDS-owned marker pack in `%LOCALAPPDATA%\KCDS\markers`, so it works on read-only installs such
+as Microsoft Store, Xbox app and PC Game Pass copies. If the studio level cannot be loaded or
+startup fails, the game reports the error and returns cleanly to the main menu (or closes with
+the error when started directly in the studio through the development launcher) instead of
+staying on a loading screen.
+
 The studio's level is a flat 128 m floor under a clear sky at noon. The clock is stopped, so the
 light stays the same. No map, buildings, plants or people are loaded. The floor you see is the
 studio's own cobblestone floor (the game's own texture), drawn in every start; the toolbar's

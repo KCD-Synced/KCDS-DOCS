@@ -9,12 +9,13 @@ content. This page takes you from installation to playing.
 ## What you need
 
 - 64-bit Windows 10 or 11
-- A legal copy of Kingdom Come: Deliverance II, game version 1.5.5
+- A legal copy of Kingdom Come: Deliverance II, game version 1.5.6
 - Microsoft Edge WebView2 Runtime, which Windows 11 already includes
 
-Steam copies are tested, and so is a Microsoft Store / Xbox app copy (it starts with KCDS since 1.0.8.1).
-Epic Games Store copies are supported but have not yet been tested with a real copy. GOG copies are accepted
-from the report of their install. See [Licence](licence.md).
+Steam and Epic Games Store (1.5.6) copies have full runtime support, including PvP combat, server
+perks and table patches, custom maps, and the renderer release guard. Microsoft Store / Xbox app /
+PC Game Pass copies are supported too (including read-only installs for Anim / Asset Studio). GOG
+copies are accepted from the report of their install. See [Licence](licence.md).
 
 ## Installing
 

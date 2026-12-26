@@ -19,7 +19,7 @@ The game server never sees a password or store token, only the store and account
 | Store                            | Check      | Status                                                                                       |
 | -------------------------------- | ---------- | -------------------------------------------------------------------------------------------- |
 | Steam                            | verified   | works and is tested in the game; Steam signs an ownership ticket and Master checks the signature |
-| Epic Games Store                 | verified   | Epic signs an ownership token and Master checks it; not yet tested with a real Epic copy      |
+| Epic Games Store                 | verified   | full 1.5.6 support alongside Steam (PvP combat, server perks and table patches, custom maps, renderer release guard); Epic signs an ownership token and Master checks it |
 | Microsoft Store / Xbox app on PC | verified   | the game checks its licence with the player's Xbox account; the launcher starts it since 1.0.8.1 |
 | GOG                              | detected   | the game reports its install and Master judges the report                                    |
 
