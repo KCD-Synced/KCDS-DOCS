@@ -237,11 +237,13 @@ Keep in mind:
 
 - A joining player's game puts these files in before it loads the world, so even the level's own objects,
   such as a sign in a town, use yours. Joining waits for the server's client resources for up to two minutes.
-- Rejoining after the server's `replace/` or `stream/` files change mounts the changed and added files in a
-  new pack (including updated startup table patches saved for the next start), without restarting the game.
-  Removed files stay mounted until the player restarts their game.
-- A resource started while players are already in the world reaches only what their games load afterwards. A
-  model or texture already loaded stays as it was until the game loads it again, at the latest when they join
+- Rejoining or restarting a resource after its `replace/` or `stream/` files change automatically requests fresh
+  mounts for the changed and added files in a new pack (including updated startup table patches saved for the next
+  start), without restarting the game. For `kcds.core.Assets.has`, restarting clears the resource's previous
+  confirmed stream paths so only paths confirmed for the current version report `true`, and late replies from an
+  earlier run cannot overwrite them. Removed files stay mounted until the player restarts their game.
+- A resource started or reloaded while players are already in the world reaches only what their games load afterwards.
+  A model or texture already loaded stays as it was until the game loads it again, at the latest when they join
   again.
 - In-memory packs deduplicate unchanged content so rejoins do not duplicate memory, and share a startup
   backing budget set by `KCDS_MEMORY_PAK_MIB` (512 MiB by default).
