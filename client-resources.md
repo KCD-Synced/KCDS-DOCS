@@ -47,11 +47,13 @@ removes the least recently used files first. Rejoining the server, after a resta
 unchanged files from this cache. Each file is checked against its hash before use, and a damaged or changed one
 downloads again. Changed files download before the new version starts.
 
-When a player leaves to the main menu and joins again after a server's `replace/` or `stream/` files have
-changed, their game mounts the changed and added files in a fresh pack (and keeps updated startup table
-patches for the next game start); removed files still need a game restart to disappear. In-memory resource
-packs deduplicate unchanged content and share a backing memory budget controlled by the optional
-`KCDS_MEMORY_PAK_MIB` environment variable (512 MiB by default).
+When a player leaves to the main menu and joins again — or when a running resource restarts — after a server's
+`replace/` or `stream/` files have changed, their game automatically requests fresh mounts for the changed and
+added files in a new pack (and keeps updated startup table patches for the next game start); removed files still
+need a game restart to disappear. Stopping a resource clears its mount request and confirmed stream paths so
+`kcds.core.Assets.has` reflects only the current version once mounted, and late replies from an earlier run cannot
+overwrite it. In-memory resource packs deduplicate unchanged content and share a backing memory budget controlled by
+the optional `KCDS_MEMORY_PAK_MIB` environment variable (512 MiB by default).
 
 <!-- only sealed -->
 What a player's game has opened can still be read from its memory while it runs: sealing stops

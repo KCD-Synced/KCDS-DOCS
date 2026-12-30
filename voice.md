@@ -42,6 +42,11 @@ A voice sounds different with what is around and on its talker. Walls and doors 
 helmet visor takes its highs. A drunk talker's voice wanders, a hurt or breathless one is weaker, and a knocked-out one is
 only a faint mumble. Heavy rain and riding cover a voice some. None of this changes who hears whom.
 
+Volume, direction, walls and rooms are measured from the player's own head (or 1.65 m above the feet when the head
+joint is unavailable), not from the camera, while turning with the camera so each talker stays on the side of the
+screen where they are drawn. In the inventory, Player and map screens, the position keeps following the body with
+the last view direction.
+
 ## Switching it off
 
 `Voice.setEnabled(false)` switches voice chat off for the whole server. Every player's game then closes
