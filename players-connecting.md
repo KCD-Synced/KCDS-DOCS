@@ -6,8 +6,8 @@ This page follows a player from choosing your server to standing in its world, i
 
 | Method             | Details                                                                                         |
 | ------------------ | ----------------------------------------------------------------------------------------------- |
-| Server browser     | the server lists itself on KCDS Master when `master` is `on` in `server.json` (off by default), unless it binds to `127.0.0.1` with no `publicAddress` ([Running a server](server.md#the-server-browser)) |
-| Direct connect     | by address in the browser, such as `play.example.com:7777` or `203.0.113.7:7777`; works for listed and private servers |
+| Server browser     | the server lists itself on KCDS Master when it has a [Server token](server.md#server-token) and `master` is `true` in `server.json` (`false` by default; [Running a server](server.md#the-server-browser)) |
+| Direct connect     | by address in the browser, such as `play.example.com:7777` or `203.0.113.7:7777`; works for listed and unlisted servers (any non-localhost server still needs a [Server token](server.md#server-token); without one, only `127.0.0.1` / `::1` is accepted) |
 | Join link          | `kcds://join/play.example.com:7777`, or `kcds://server/<id>` for a listed one, on your website or Discord ([Private servers and join links](server.md#private-servers-and-join-links)) |
 | Launcher           | `serverAddress` in the player's `kcds-launcher.json` joins one server directly ([Getting started](getting-started.md)) |
 | Your own launcher  | `kcds-launcher.exe --connect play.example.com:7777 --join-token <text>` joins directly and hands the server a text, such as a one-time ticket ([below](#a-token-from-your-own-launcher)) |
@@ -27,14 +27,20 @@ Any of these can refuse a player, and the server browser tells them why. The pas
    for it, and players keep their own install. A server on a version older than 1.2.0 gets the plain dialog: the browser offers the update, or
    says the server is on an older version.
 2. **Level.** A server on `klaster` needs the game's DLC, and a player without it is told before anything loads.
-3. **Legal copy.** Their game proves to KCDS Master that its store owns the game, and brings a pass for this server ([A legal copy of the
-   game](licence.md)). Without one they see "This copy cannot be verified". A player on the central ban list gets no pass.
+3. **Server authorization, legal copy and global bans.** For any non-localhost address, the player's game verifies
+   the server's Master-signed lease during the handshake so unauthorized or globally banned servers are refused
+   automatically. The game then proves to KCDS Master that its store owns the game and receives a short-lived pass
+   bound to this server ([A legal copy of the game](licence.md)). The native `kcd2s-server` binary verifies that pass
+   before any scripting hooks run. Without a valid pass they see "This copy cannot be verified". A player on the
+   [central ban list](licence.md#central-bans) gets no pass, and a player globally banned while already online is
+   automatically evicted within about 15 seconds.
 4. **Password,** if the server has one: "The gate is locked", with a password field ([Password](server.md#password)).
 5. **This server's bans,** from `bans.json` and the Bans tab of [KCDS-Admin](server.md#kcds-admin). A ban on any of the player's identifiers refuses
    them, showing its reason and end.
-6. **Free place.** A full server puts the player in its line ([Join queue and whitelist](join-queue.md)).
-7. **Whitelist,** if there is one: only those listed by Steam id or nickname.
-8. **Your resources.** All `playerConnecting` handlers run, and any can refuse with a reason or show the waiting player a line:
+6. **Verified Discord,** if `requireDiscord` is on ([Verified Discord accounts](server.md#verified-discord-accounts)).
+7. **Free place.** A full server puts the player in its line ([Join queue and whitelist](join-queue.md)).
+8. **Whitelist,** if there is one: only those listed by Steam id or nickname.
+9. **Your resources.** All `playerConnecting` handlers run, and any can refuse with a reason or show the waiting player a line:
 
    ```js
    kcds.core.Events.on('playerConnecting', async (request) => {
@@ -45,8 +51,8 @@ Any of these can refuse a player, and the server browser tells them why. The pas
    });
    ```
 
-9. **Loading.** The game downloads the resources' client files, only changed ones after the first time, then loads the level behind the loading
-   screen.
+10. **Loading.** The game downloads the resources' client files, only changed ones after the first time, then loads the level behind the loading
+    screen.
 
 ## A token from your own launcher
 
@@ -278,7 +284,8 @@ player](licence.md#identifying-a-player)). Use a verified one for your bans and 
 
 | The player sees                  | Likely cause                                                                                                  |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| the server is not in the browser | `master` is not `on` (it is off by default), it binds to `127.0.0.1`, or Master cannot reach it; check for `MASTER listed` in the server log |
+| the server is not in the browser | `master` is not `true` (it is `false` by default), the server has no [Server token](server.md#server-token), or Master cannot reach it; check for `MASTER listed` in the server log |
+| server not authorized or banned  | the server's token is missing, revoked, or its operator left the KCDS Discord, or the server/host is globally banned ([Server token](server.md#server-token)) |
 | a time-out when joining          | the UDP port is not open or forwarded, or the address is wrong                                                |
 | "This copy cannot be verified"   | their store is offline or signed out, or the copy is not supported ([Stores](licence.md#stores))              |
 | "The gate is locked"             | the server has a password                                                                                     |

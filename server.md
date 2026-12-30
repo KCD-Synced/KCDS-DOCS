@@ -17,8 +17,13 @@ self-built client is refused at connection.
 ## Starting it
 
 1. Download the Linux server, `KCDS-Server-<version>-linux.tar.gz`, from the download page and unpack it.
-2. Run `./start-server.sh`. It listens on UDP port 7777 on all network interfaces, and on TCP 7777 for the resources' files.
-3. For players outside your network, open 7777 for UDP and TCP in the firewall and forward both on your router. Without TCP the game
+2. For any server players will reach over a LAN or the internet (listed or unlisted), get a free
+   [Server token](#server-token) at <https://kcdsynced.com/host> and put it in `server.json` as
+   `"serverToken"` or pass `KCDS_SERVER_TOKEN`. Without a token, the server runs only in
+   [localhost development mode](#localhost-development-mode) on `127.0.0.1` / `::1`.
+3. Run `./start-server.sh`. With a token and `"bind": "0.0.0.0"`, it listens on UDP port 7777 on all
+   network interfaces, and on TCP 7777 for the resources' files.
+4. For players outside your network, open 7777 for UDP and TCP in the firewall and forward both on your router. Without TCP the game
    still gets the files, over the game connection, only slower.
 
 You can then type [console commands](#console-commands) into the server's terminal.
@@ -47,8 +52,72 @@ with environment variables when you start the server:
 If you start the server with its output sent to a file of your own (`./start-server.sh > my.log`), that file is not limited: use
 `logs/server.log` instead, or `KCDS_LOG_FILE` to put the log where you want it.
 
-**In Docker**, the server image runs the same server. Publish 7777 for UDP and TCP (`-p 7777:7777/udp -p 7777:7777/tcp`), set the settings with the `KCDS_SERVER_*`
-variables or mount your `server.json` at `/opt/kcds/server.json`, and mount your resources over `/opt/kcds/resources`.
+**In Docker**, the server image runs the same server. Publish 7777 for UDP and TCP (`-p 7777:7777/udp -p 7777:7777/tcp`), pass your
+server token with `-e KCDS_SERVER_TOKEN="kcds_srv_..."` (or `--env-file`), set the other settings with the `KCDS_SERVER_*`
+variables or mount your `server.json` at `/opt/kcds/server.json`, and mount your resources over `/opt/kcds/resources`. See
+[Containers](containers.md).
+
+## Server token
+
+Every non-localhost KCDS server — both listed and unlisted — needs a **Server Registration Token** to authenticate
+with KCDS Master. The token is free and lets Master issue your server a short-lived signed lease so official KCDS
+clients can verify your server before connecting.
+
+### Getting a token
+
+1. Open <https://kcdsynced.com/host> and sign in with your Discord account.
+2. Make sure you are an active member of the official KCDS Discord server (the page shows an invite link and a
+   re-check button if you have not joined yet).
+3. Give the token a label (for example `EU RP #1`) and create it. The raw token (`kcds_srv_...`) is shown **once** —
+   copy it right away.
+
+You can keep up to 5 active tokens per Discord account, such as one per server.
+
+### Configuring it
+
+Either set `"serverToken"` in `server.json`:
+
+```json
+{
+  "serverToken": "kcds_srv_...",
+  "bind": "0.0.0.0",
+  "port": 7777
+}
+```
+
+or pass the `KCDS_SERVER_TOKEN` environment variable. Using the environment variable is recommended for Docker
+(`--env-file` or `-e`) and `systemd` (`EnvironmentFile=` with `0600` permissions), because it keeps the secret out
+of `server.json` and out of server backups:
+
+```text
+# systemd EnvironmentFile (/etc/kcds/server.env, chmod 600)
+KCDS_SERVER_TOKEN=kcds_srv_...
+```
+
+> **Keep your server token secret.** Never share it, post it in logs or bug reports, or commit it to version
+> control. Anyone with your token can register a server under your Discord operator account.
+
+### Revoking, rotating and Discord membership
+
+Manage your tokens at <https://kcdsynced.com/host>:
+
+- **Revoking:** revoking a token stops renewal right away and shuts down any server currently running with it.
+- **Rotating:** create a new token, update `KCDS_SERVER_TOKEN` or `server.json`, restart the server, and then revoke
+  the old token.
+- **KCDS Discord membership:** your Discord account must stay a member of the official KCDS Discord server. Leaving
+  (or being removed from) the KCDS Discord suspends token renewal until you rejoin, and active servers lose their
+  lease once it expires.
+
+### Localhost development mode
+
+A server started **without** a token runs in strict localhost mode for local development and testing:
+
+- It only starts when bound to loopback (`127.0.0.1` or `::1`). Starting without a token on `0.0.0.0` or any
+  non-loopback address refuses to start and directs you to <https://kcdsynced.com/host>.
+- It accepts UDP traffic only from loopback (`127.0.0.1` / `::1`) and drops all remote packets.
+- Outbound Master registration and server-browser traffic are disabled, so it cannot appear on the server list.
+- Official KCDS clients only accept a server without a Master-signed lease when connecting directly to `127.0.0.1`
+  or `::1`.
 
 ## Settings: server.json
 
@@ -80,7 +149,8 @@ If a setting is given in several places, the first of these wins:
 | Key                                   | Variable                           | Default                                    | Meaning                                                  |
 | ------------------------------------- | ---------------------------------- | ------------------------------------------ | -------------------------------------------------------- |
 | `port`                                | `KCDS_SERVER_PORT`                 | `7777`                                     | the UDP port, and TCP for the resources' files           |
-| `bind`                                | `KCDS_SERVER_BIND`                 | `127.0.0.1` (`0.0.0.0` in the shipped file) | the interface; `0.0.0.0` means all                      |
+| `bind`                                | `KCDS_SERVER_BIND`                 | `127.0.0.1` (`0.0.0.0` in the shipped file) | the interface; `0.0.0.0` means all. Any non-loopback address requires `serverToken` ([Server token](#server-token)); without one, only `127.0.0.1` / `::1` is allowed |
+| `serverToken`                         | `KCDS_SERVER_TOKEN`                | none                                       | required for all non-localhost servers (listed and unlisted); get a free token at <https://kcdsynced.com/host> ([Server token](#server-token)). Never share or commit it |
 | `level`                               | `KCDS_SERVER_LEVEL`                | `trosecko`                                 | `trosecko`, `kutnohorsko`, `klaster` or a World Architect custom map, `kcds_map_<name>` ([Custom maps](world-architect.md#custom-maps)); any other name stops the server at once. `klaster` needs a DLC, and a custom map comes to players with the resource World Architect exports; a player without the level is told in the browser |
 | `maps`                                | `KCDS_SERVER_MAPS`                 | none                                       | more of the game's maps the same server runs, such as `["kutnohorsko"]` (the variable takes them comma separated); players start on `level`, and travel or `player.setMap` takes them to the others ([Several maps](world.md#several-maps-on-one-server)). An unknown map stops the server |
 | `node`, `resourceHost`, `resources`   | `KCDS_NODE`, -, `KCDS_RESOURCES`   | from the start script                      | Node.js, the resource host (`runtime/.../main.cjs`) and the resources folder; without all three, no resources run |
@@ -88,7 +158,7 @@ If a setting is given in several places, the first of these wins:
 | `maxPlayers`                          | `KCDS_SERVER_MAX_PEERS`            | `32`                                       | most players at once, 1 to 1024                          |
 | `password`                            | `KCDS_SERVER_PASSWORD`             | none                                       | see [Password](#password)                                |
 | `requireDiscord`                      | `KCDS_REQUIRE_DISCORD`             | `off`                                      | see [Discord](#verified-discord-accounts)                |
-| `master`                              | `KCDS_MASTER_URL`                  | `false` (not listed)                       | `true` lists the server in the server browser ([The server browser](#the-server-browser)); `false` keeps it private; another address lists it on that master. The older `"on"` and `"off"` still work |
+| `master`                              | `KCDS_MASTER_URL`                  | `false` (not listed)                       | `true` lists the server in the server browser ([The server browser](#the-server-browser)); `false` keeps it unlisted (non-localhost servers still need `serverToken`). The older `"on"` and `"off"` still work |
 | `publicAddress`                       | `KCDS_SERVER_PUBLIC_ADDRESS`       |                                            | the `host:port` players dial                             |
 | `image`                               | `KCDS_SERVER_IMAGE_URL`            |                                            | the browser's card art, an `https://` address            |
 | `description`                         | `KCDS_SERVER_DESCRIPTION`          |                                            | a short text players read when they open your server in the browser, up to about 300 characters |
@@ -142,15 +212,16 @@ separated by commas.
 
 ## The server browser
 
-A server is not listed until you turn it on with `"master": true` in `server.json` (or `KCDS_MASTER_URL=on`; `"master": "on"`
-from before 1.0.4 works too). It then lists itself through
+A server is not listed until you configure a [Server token](#server-token) and turn listing on with `"master": true` in
+`server.json` (or `KCDS_MASTER_URL=on`; `"master": "on"` from before 1.0.4 works too). It then lists itself through
 <https://master.kcdsynced.com>, with its name, map, players, version and address. The listing refreshes every 15 seconds and is removed when the
-server stops. Without it, the server log says `MASTER private, not listed`, and players join by address or a join link
+server stops. Without `"master": true`, the server log says `MASTER private, not listed`, and players join by address or a join link
 ([Private servers and join links](#private-servers-and-join-links)).
 
 ```json
 {
   "name": "My KCDS server",
+  "serverToken": "kcds_srv_...",
   "master": true
 }
 ```
@@ -163,9 +234,10 @@ server stops. Without it, the server log says `MASTER private, not listed`, and 
 | `KCDS_SERVER_DESCRIPTION`    | optional short description, up to about 300 characters, shown when a player opens your server's row |
 | `KCDS_SERVER_TAGS`           | optional tags, comma separated, from the fixed list below; at most 8                              |
 | `KCDS_SERVER_WEBSITE`        | optional `http://` or `https://` address; the browser shows an **Open website** button that opens it in the player's own web browser |
-| `KCDS_MASTER_URL`            | `on` lists the server; `off` or unset means not listed; another address lists it on that master instead |
+| `KCDS_MASTER_URL`            | `on` lists the server on the official KCDS Master; `off` or unset keeps it unlisted (release builds always authenticate with the official Master) |
 
-A server bound to `127.0.0.1` is listed only if `KCDS_SERVER_PUBLIC_ADDRESS` is set. Each of these can also be set in `server.json`.
+A server running in [localhost development mode](#localhost-development-mode) (without a token) cannot appear on the
+server list. Each of these settings can also be set in `server.json`.
 
 Tags come from a fixed list kept on the master, so players' tag filters are the same on every server: `Roleplay`, `PvP`, `PvE`,
 `Hardcore`, `Whitelist`, `Events`, `Racing`, `Siege`, `Survival`, `Freeroam`, `Economy`, `Beginner-friendly`, `Voice chat` and
@@ -405,12 +477,14 @@ for good.
 
 ## Private servers and join links
 
-A private server is one the browser does not list: every server whose `master` is not `on` (the default), and one bound to `127.0.0.1`. Players join by address through Direct connect, or by a join
-link. It still admits only legally owned games, like any KCDS server.
+A private (unlisted) server is one the browser does not list: any server whose `master` is `false` (the default). Players join by
+address through Direct connect, or by a join link.
 
-Since 1.0.7 a private server still counts in the players online on kcdsynced.com: once a minute it tells the KCDS
-Master how many players it has. The report holds a random id made for that run of the server, the player count and
-the version, nothing else, and the server stays out of the browser. A server bound to `127.0.0.1` sends nothing.
+Any non-localhost private server still requires a [Server token](#server-token) and authenticates with KCDS Master to
+obtain a signed server lease, admit only legally owned games, and enforce global bans. It also counts toward the players
+online on kcdsynced.com while staying hidden from the public server browser. A server started without a token runs only
+in [localhost development mode](#localhost-development-mode) on `127.0.0.1` / `::1`, sends nothing to Master, and accepts
+only local connections.
 
 Players can also keep it in their Favourites: **ADD BY IP / DNS** on the Favourites list, or the star beside Direct connect.
 It then shows like a listed server, marked "by address", with the name, players and ping the game asks the server itself
@@ -435,6 +509,32 @@ feed if needed, so a server on an older release can still be joined after a new 
 Every release from 0.3.4.1 on is in the feed. For any other version, the player is told the name, and no client starts. Other launchers can do the same with
 `kcds-launcher.exe --connect play.example.com:7777 --version 0.3.4.1`. With `--join-token <text>` the server's resources also get a text
 from that launcher as `request.joinToken` ([How players connect](players-connecting.md#a-token-from-your-own-launcher)).
+
+## Global platform bans and server verification
+
+KCDS enforces platform-wide player and server bans across every non-localhost server (listed and unlisted). Server
+owners do not need to configure anything for this gate beyond setting their [Server token](#server-token).
+
+- **Mutual server verification:** On startup (and every 5 minutes after), the server authenticates to KCDS Master
+  using its `serverToken`, a persistent Ed25519 key (`server-identity.key`), and a salted fingerprint of the host
+  machine to obtain a short-lived signed lease (15-minute lifetime). Official KCDS clients verify that lease during
+  the handshake before joining any non-localhost address, and Master re-checks the server and token status on every
+  player join.
+- **Global player bans:** Master checks each joining player's store account, linked Discord account, multi-component
+  hardware fingerprint, and IP/CIDR before issuing a signed licence pass bound to your server's key and connection.
+  The native `kcd2s-server` binary verifies that pass before any resource script or `playerConnecting` hook runs, so
+  no resource or configuration edit can bypass it. If a player is globally banned while already online on your server,
+  the server picks up the revocation from Master and automatically evicts them within about 15 seconds.
+- **Global server, machine and operator bans:** KCDS can globally ban abusive servers, host machines, IPs/CIDRs,
+  tokens or operators. A banned server or revoked token loses its lease immediately, kicks connected players, refuses
+  new connections and shuts down; official clients refuse any non-localhost server without a valid lease, even if it
+  is unlisted or regenerates its key.
+- **Your local policies still apply:** Server-local controls — `requireDiscord` ([Verified Discord
+  accounts](#verified-discord-accounts)), store allowlists and `familySharing` in `licence.json` ([A legal copy of the
+  game](licence.md#for-server-owners)), server passwords, whitelists, local `bans.json` (and KCDS-Admin bans), and
+  your `playerConnecting` scripts — continue to work on top of the global platform gate.
+
+See [Central bans](licence.md#central-bans) for details on what Master checks and stores.
 
 ## Verified Discord accounts
 
