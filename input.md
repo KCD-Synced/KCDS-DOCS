@@ -52,13 +52,15 @@ Keys are named by their position on a US keyboard, whatever layout the player us
 | Group        | Names                                                                                     |
 | ------------ | ----------------------------------------------------------------------------------------- |
 | Letters      | `a` to `z`                                                                                |
-| Numbers      | `0` to `9`, `numpad0` to `numpad9`                                                        |
+| Numbers      | `0` to `9`, `numpad0` to `numpad9` (with Num Lock on)                                     |
+| Keypad       | `numpadadd`, `numpadsubtract`, `numpadmultiply`, `numpaddivide`, `numpadperiod`           |
 | Arrows       | `up`, `down`, `left`, `right`                                                             |
 | Modifiers    | `shift`, `ctrl`, `alt`, and side versions such as `lshift` and `rctrl`                    |
 | Editing      | `space`, `enter`, `escape`, `tab`, `backspace`, `insert`, `delete`, `capslock`            |
 | Navigation   | `home`, `end`, `pageup`, `pagedown`                                                       |
-| Mouse        | `mouse1` to `mouse5`                                                                      |
-| Punctuation  | `grave`, `minus`, `equals`, `lbracket`, `rbracket`, `backslash`, `semicolon`, `apostrophe`, `comma`, `period`, `slash` |
+| Locks, other | `numlock`, `scrolllock`, `pause`, `print`                                                 |
+| Mouse        | `mouse1` to `mouse5`, `mwheel_up` and `mwheel_down` (each notch goes down and up)          |
+| Punctuation  | `grave`, `minus`, `equals`, `lbracket`, `rbracket`, `backslash`, `semicolon`, `apostrophe`, `comma`, `period`, `slash`, `oem_102` (left of Z, not on US keyboards) |
 
 ### Controller buttons
 
@@ -200,10 +202,22 @@ Choices are saved on the player's computer separately for each server, and retur
 Other servers' resources cannot read or change them. They stay out of the game's profile, so the game
 played without KCDS is not affected.
 
+### Key combinations
+
+An action can sit on a key with Ctrl, Alt or Shift held, written `ctrl+home` or `ctrl+shift+f6`. The player
+holds the modifiers and presses the key on the settings screen, or you give it as the default `key` or to
+`Keybinds.set`. Either side's modifier counts.
+
+The modifiers matter when the key goes down. With one action on `home` and another on `ctrl+home`, Ctrl and Home
+press only the second, and it stays down until Home goes up. With no action on `ctrl+home`, the one on `home`
+fires whatever is held with it. The game still does what the player has on those keys, and `Key.bind` takes single
+keys only.
+
 ### Controller buttons and changes from a script
 
-The settings screen lists only keyboard and mouse keys. A controller button is the default you give it,
-or what your script sets, perhaps from your own settings page:
+The settings screen has one column, for keyboard and mouse. A controller button the player presses while it
+waits for a key is taken there too, except B, which cancels. The action's own controller button is the
+default you give it, or what your script sets, perhaps from your own settings page:
 
 ```js
 // client
@@ -252,8 +266,7 @@ keep the game's pointer, and a stopping resource gives its style back.
 ### Removing actions
 
 A stopping resource's actions leave the screen, and `Keybinds.remove(id)` removes one while it runs. The
-screen also offers the mouse wheel and keys KCDS does not poll. Choosing one means the action never
-fires.
+screen also offers mouse buttons beyond the fifth. Choosing one means the action never fires.
 
 ## Taking away controls
 

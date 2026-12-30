@@ -88,6 +88,10 @@ Players switch the view with F5: each press goes from the first person to the th
 then farther, then farthest, and back to the first person. `ThirdPerson.setMode` decides what F5 may do: `'disabled'`
 keeps the first person, and `'forced'` keeps the third person, so F5 only changes the distance.
 
+The mouse wheel moves the third-person camera too, up to 4 m, and goes between the first and the third person.
+`ThirdPerson.setLimits({ maxDistance: 6, wheel: 'distance' })` changes that for everyone and
+`player.setThirdPersonLimits` for one player. Players can narrow it further in Settings > KCDS.
+
 ```js
 kcds.ui.ThirdPerson.setMode('disabled'); // 'allowed' is the default (F5 switches), or 'forced'
 kcds.ui.Freecam.setEnabled(false); // the game's photo mode on F1
