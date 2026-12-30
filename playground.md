@@ -5,20 +5,27 @@ Save a file, reload the resource, and see the result in your game moments later.
 
 ## 1. Start a private server
 
-The server runs on Linux or in Docker ([Running a server](server.md)): a Linux machine on your
-network or a small rented one is enough. This `server.json` keeps it off the public list:
+The server runs on Linux or in Docker ([Running a server](server.md)).
 
-```json
-{
-  "name": "My test server",
-  "bind": "0.0.0.0",
-  "master": false
-}
-```
+- **On the same machine (no token needed):** leave `serverToken` unset and bind strictly to loopback
+  ([localhost development mode](server.md#localhost-development-mode)), then join `127.0.0.1:7777` via **Direct
+  connect**:
+
+  ```json
+  {
+    "name": "My test server",
+    "bind": "127.0.0.1",
+    "master": false
+  }
+  ```
+
+- **On another machine (LAN or rented server):** get a free [Server token](server.md#server-token) at
+  <https://kcdsynced.com/host> and add it as `"serverToken"` (or `KCDS_SERVER_TOKEN` in the environment) with
+  `"bind": "0.0.0.0"` and `"master": false`.
 
 Run `./start-server.sh`, open KCDS and use **Direct connect** in the server browser to join the
-server's address, such as `192.168.1.20:7777`. KCDS Master must still be reachable, because your game
-proves it is a legal copy on this server as on any other.
+server's address (`127.0.0.1:7777` locally, or your LAN/VPS address such as `192.168.1.20:7777`). KCDS Master
+must still be reachable, because your game proves it is a legal copy on this server as on any other.
 
 ## 2. Make a scratch resource
 

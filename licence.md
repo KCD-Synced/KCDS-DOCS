@@ -5,12 +5,15 @@ to public and private servers, LAN servers, and a server on the player's own mac
 
 ## How it works
 
-There is no extra sign-in or browser window.
+There is no extra sign-in or browser window for players.
 
-1. When a player joins, their game asks its store for proof of the licence.
-2. KCDS Master checks the proof and gives the game a short-lived pass, valid for that one server and
-   connection.
-3. The game server checks the pass before letting the player in.
+1. When a player joins a non-localhost server, the server proves it holds a valid Master-signed lease (issued against
+   its [Server token](server.md#server-token), persistent key and host machine), and the player's game verifies that
+   lease during the handshake.
+2. Their game asks its store for proof of the licence and sends it to KCDS Master together with the server's key.
+3. KCDS Master checks the store proof, global player bans and the server's live status, then gives the game a
+   short-lived pass bound to that server and connection.
+4. The native `kcd2s-server` binary verifies the pass before any resource script runs and before letting the player in.
 
 The game server never sees a password or store token, only the store and account id from the pass.
 
@@ -59,21 +62,31 @@ setting changes that.
 
 ## For server owners
 
-**Always on.** Every server requires a valid pass, whether listed on Master or not, including on localhost. No
-setting turns this off, and a `"required"` key in `licence.json` is not read.
+**Always on, verified in the native binary.** Every server requires a valid Master-signed pass, whether listed on
+Master or not, including on localhost. The native `kcd2s-server` binary checks the pass against Master's pinned public
+keys before any resource script or `playerConnecting` hook runs. No setting turns this off, and a `"required"` key in
+`licence.json` is not read.
 
-**Passes are tied to a server.** A listed server's pass names its listing. An unlisted server's pass names the
-address the player's game dials, which must be one of the server's own: its network interfaces, loopback, the
-host of `KCDS_SERVER_PUBLIC_ADDRESS`, or the public address Master sees. A server behind NAT needs no setting. A
-pass made for another server is refused, so passes cannot be passed along.
+**Mutual server verification.** Every non-localhost server (listed and unlisted) needs a free
+[Server token](server.md#server-token) from <https://kcdsynced.com/host> to obtain a signed server lease from Master.
+Official clients refuse any non-localhost server without a valid lease; servers without a token run only in
+[localhost development mode](server.md#localhost-development-mode) on `127.0.0.1` / `::1`.
 
-**You can be stricter.** `licence.json` in the resources folder can limit what is accepted:
+**Passes are tied to a server.** Each pass is bound to the server's Ed25519 public key and the player's connection
+handshake. A pass made for another server is refused, so passes cannot be passed along.
+
+**Your own rules still apply on top.** `licence.json` in the resources folder can narrow what your server accepts on
+top of KCDS's global gate:
 
 - `"stores": ["steam", "epic", "xbox"]`
 - `"familySharing": false` refuses shared copies. The Microsoft Store proof cannot tell a shared copy apart, so
   that proof is then refused.
 
-**No keys needed.** The server checks passes with Master's public key, so it needs no store or publisher key.
+`requireDiscord` ([Verified Discord accounts](server.md#verified-discord-accounts)), server passwords, whitelists,
+local `bans.json` bans and `playerConnecting` handlers all continue to work alongside `licence.json`.
+
+**No store keys needed.** The server checks passes with Master's pinned public keys, so it needs no store or publisher
+key.
 
 ## Identifying a player
 
@@ -241,29 +254,53 @@ is `klaster` admits only owners. What else a player without a DLC gets is up to 
 
 ## Central bans
 
-Besides each server's own bans, KCDS keeps one central ban list on Master, for cheating and abuse across
-servers. A banned player gets no licence pass, so no KCDS server admits them, and the game shows them the reason,
-and the end date of a temporary ban. Servers need do nothing for this and never look up a ban.
+Besides each server's own bans, KCDS keeps platform-wide bans on Master for cheating and abuse across servers.
+Servers need no extra setup for this gate and never have to query bans themselves.
 
-A central ban names a store account, the hashed device ids of machines, or both. Banning an account also bans the
-machines it played from, so a new account on a banned machine is refused.
+### Global player bans
 
-Only the KCDS operators issue and lift bans, and every ban, lift and deletion goes into an audit log. To appeal,
+A globally banned player gets no licence pass, so no KCDS server (listed or unlisted) admits them, and their game
+shows the reason and any end date. Because the native `kcd2s-server` binary verifies every pass before scripting hooks
+run, global player bans cannot be bypassed by resources or server settings.
+
+- **What a player ban covers:** store accounts (across Steam, Epic, Xbox and GOG), linked Discord accounts,
+  salted multi-component hardware fingerprints, and IP addresses/CIDRs. When a banned player tries to evade with a
+  fresh account or machine identifier, Master blocks the attempt and links the new identifier to the active ban.
+- **Mid-session eviction:** if a player is globally banned while already online, Master includes them in its
+  revocation feed and the server automatically kicks them within about 15 seconds.
+
+### Global server, machine and operator bans
+
+Because every non-localhost server authenticates with a [Server token](server.md#server-token), persistent Ed25519
+key and salted Linux host-machine fingerprint, KCDS can also globally ban an abusive server, host machine, IP/CIDR,
+token or Discord operator across both listed and unlisted servers.
+
+- A banned server or revoked token loses its Master-signed lease immediately, kicks active players, refuses new
+  connections and shuts down.
+- Master re-checks server and token status on every player join, and official clients cryptographically refuse any
+  non-localhost server without a valid lease — even if the server is unlisted or deletes its key.
+
+### Server-local policies
+
+Global bans act as a platform baseline; your own policies still run on top of them. `requireDiscord`, `licence.json`
+store allowlists and `familySharing`, server passwords, whitelists, local `bans.json` (and KCDS-Admin bans), and
+`playerConnecting` scripts all work as before.
+
+Only the KCDS team issues and lifts global bans, and every ban, lift and revocation goes into an audit log. To appeal,
 write to the KCDS team on our Discord with the ban id the game showed you.
 
 ## What Master stores
 
-To run the central ban list, Master keeps one record per store account it signed a pass for:
+To run global bans and server authorization, Master stores:
 
-| Data                                                     | Purpose                                                                 |
-| -------------------------------------------------------- | ----------------------------------------------------------------------- |
-| store and account id, such as your SteamID               | matches bans to the account                                             |
-| up to 8 device ids, as SHA-256 hashes your game made     | lets a ban cover the machine; Master never sees the machine's real ids  |
-| first and last join time, and number of joins            | keeps records only as long as needed                                    |
-| the last 16 servers joined (listing, or address if unlisted) | helps look into a report                                            |
+| Data                                                              | Purpose                                                                      |
+| ----------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| store and account id (such as your SteamID) and linked Discord id | matches player bans to accounts                                              |
+| salted SHA-256 hardware component hashes and device ids           | enforces machine bans across all stores; Master never sees raw hardware ids  |
+| observed IP addresses, first/last seen times and recent servers   | enforces IP/CIDR bans and links evasion attempts                             |
+| operator Discord id, guild membership status and hashed tokens    | verifies [Server tokens](server.md#server-token); raw tokens are never stored |
+| server public key, salted host-machine hashes and observed IP     | issues signed server leases and enforces global server/machine bans          |
 
-It stores nothing else: no IP addresses, Discord ids or names.
-
-**How long:** a record is deleted 365 days after the account's last join. You can ask the KCDS team to delete
-yours sooner, which removes it from the registry. A ban on the account itself is kept while it runs. Bans are kept
-while they run and in the audit log.
+**How long:** identity records are kept only as long as needed to enforce active bans and detect evasion. You can ask
+the KCDS team on Discord to review or delete non-banned identity records. Active bans and audit-log entries are kept
+for enforcement and accountability.
