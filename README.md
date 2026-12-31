@@ -55,7 +55,7 @@ CC BY-ND 4.0 and the code examples are free to use in your resources (MIT-0): se
 
 ## Gameplay
 
-- [Inventory and items](inventory.md), [Equipment](equipment.md)
+- [Inventory and items](inventory.md), [Equipment](equipment.md), [Cutting and reshaping clothes](worn-models.md)
 - [Quests and conversations](quests-dialogue.md), [Shops and player trade](vendors.md)
 - [Crafting, cooking and gathering](crafting.md), [Dice and pickpocketing](activities.md),
   [Tabletop games](tabletop.md)
