@@ -388,6 +388,8 @@ Events.On("playerCommand", (Player player, string command, string[] args) =>
   Each call sets one whole layer: a part you leave out goes back to 0. `null` takes the layer away.
 - **Only some models:** `models: ['coat02_m_torso.skin']` keeps a layer to those pieces.
 - **Men and women** have bodies of their own, so they need a file each. Choose it by `player.appearance.gender`.
+- **Weapons:** a layer for the whole body also moves the weapons worn on it, such as a sword in its scabbard or a bow on the
+  back, and a hand that reaches for one. A layer with `models` leaves them where they are.
 - Longer or shorter bones change only what is seen. Walking speed, collision, hits and animations that two bodies share
   stay as they are.
 
