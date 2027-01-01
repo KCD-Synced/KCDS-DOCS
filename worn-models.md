@@ -388,6 +388,8 @@ Events.On("playerCommand", (Player player, string command, string[] args) =>
   Each call sets one whole layer: a part you leave out goes back to 0. `null` takes the layer away.
 - **Only some models:** `models: ['coat02_m_torso.skin']` keeps a layer to those pieces.
 - **Men and women** have bodies of their own, so they need a file each. Choose it by `player.appearance.gender`.
+- **Weapons:** a layer for the whole body also moves the weapons worn on it, such as a sword in its scabbard or a bow on the
+  back, and a hand that reaches for one. A layer with `models` leaves them where they are.
 - Longer or shorter bones change only what is seen. Walking speed, collision, hits and animations that two bodies share
   stay as they are.
 
@@ -433,10 +435,65 @@ The places here only show the format: measure them on the body you shape.
 | `hanging`            | a grid used instead of `moves` for clothes that hang                                                               |
 | `lengths`            | how much longer or shorter bones from `bones` get, as a share of their length                                      |
 | `swings`             | how joints the game lets swing do so: `{ angle, stiffness, damping, gravity }` for each joint; the rest is optional |
+| `things`             | small parts of other garments worn on this one; see [Small things on clothes](#small-things-on-clothes)            |
 
 A grid is `{ from, step, size, data }`: `data` is base64 of signed 16-bit numbers, little endian, `x y z` of each point in
 tenths of a millimetre, with `x` running first, then `y`, then `z`. `fitted` holds the vertices' places the same way. A
 file that cannot be used changes nothing, and the player's client log says why.
+
+### Small things on clothes
+
+Some garments of the game have small things modelled on them: a pouch, a rosary, a knife on its string. A part of a shape
+file can name such `things`, up to 8, and put them on another garment. Each player's game takes them from its own files.
+They are there while the part has any amount, so your script shows and hides them with `parts`, by what the player has
+equipped or by any rule of its own. They go with the garment when it is taken off.
+
+```json
+{
+  "version": 1,
+  "parts": {
+    "pouch": {
+      "things": [
+        {
+          "from": "objects/characters/humans/female/clothing/example/dress_a.skin",
+          "vertices": [1200],
+          "material": "objects/kcds/bodies/pouch.mtl",
+          "on": "dress_b.skin",
+          "at": [0.15, 0.12, 0.95],
+          "swings": { "from": [0.15, 0.12, 1.02], "length": 0.1 }
+        }
+      ]
+    }
+  }
+}
+```
+
+The names and numbers here only show the format. A file whose parts have nothing but `things` or `swings` needs no `middle`
+and no `joints`.
+
+| In a thing | Meaning                                                                                                                      |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `from`     | the game path of the `.skin` it is taken from, in lower case                                                                 |
+| `vertices` | the number of one vertex in each connected piece of it, up to 256                                                            |
+| `material` | the game path of its `.mtl`, in lower case                                                                                   |
+| `on`       | the file name of the model it is worn on, in lower case                                                                      |
+| `at`       | where its middle goes, on the body at rest; where it was without one                                                         |
+| `turn`     | degrees around `x`, then `y`, then `z`                                                                                       |
+| `scale`    | its size, 0.1 to 10                                                                                                          |
+| `held`     | the place whose cloth carries it, its upper end without one; give things that belong together the same place                 |
+| `bends`    | `true` for something long, such as a belt, that bends with the cloth instead of going in one piece                           |
+| `swings`   | `{ from, length?, angle?, stiffness?, damping? }` for something that hangs: it swings as the wearer moves                    |
+| `shown`    | `"pouch"` or `"bag"`: seen only while the game shows the wearer's own pouch or bag; `"always"` by default                    |
+
+In `swings`, `from` is the place it hangs from, `length` the metres from there to its weight (0.02 to 1, 0.1 by default),
+`angle` the degrees it goes at most (1 to 60, 30 by default), `stiffness` how firmly the cloth pulls it back (20 by default)
+and `damping` how soon it comes to rest (4 by default). Things that belong together have the same.
+
+- The game gives its fabric colours only to clothes it puts on itself, so a thing can look pale with the game's own
+  material. Stream an `.mtl` with the colours you want.
+- A thing also stays on a garment that is fitted to the other gender, and goes with the cloth when a shape changes the body.
+  At the largest shapes it can stand 2 to 3.5 cm further off the cloth.
+- Beyond 30 m other players' things hang still.
 
 ## Keeping cuts and shapes
 

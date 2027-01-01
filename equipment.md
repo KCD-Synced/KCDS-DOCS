@@ -5,6 +5,7 @@ wears or holds. To dress or undress a player, change `equipped` through `kcds.pl
 its own equipment code and reports what is really worn.
 
 To cut or reshape what a player wears, without changing the inventory, see [Cutting and reshaping clothes](worn-models.md).
+Whether men may put on clothing made for women is one of the [server rules](server-rules.md#clothing-of-the-other-gender).
 
 ## Slots
 
