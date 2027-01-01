@@ -523,8 +523,10 @@ Events.on('playerReady', (player) => {
 ```ts
 // server
 const { Events } = kcds.core;
-type Player = kcds.players.Player;
-const kept = new Map<string, { cuts: Player['modelCuts']; shapes: Player['modelShapes'] }>();
+const kept = new Map<
+  string,
+  { cuts: kcds.players.Player['modelCuts']; shapes: kcds.players.Player['modelShapes'] }
+>();
 
 Events.on('playerDisconnect', (player) => {
   kept.set(player.nickname, { cuts: player.modelCuts, shapes: player.modelShapes });
