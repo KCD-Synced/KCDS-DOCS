@@ -12,6 +12,7 @@ KCDS server until a resource turns them on, for everyone or for one player.
 | `horseWhistle` | the companion key's whistle that calls the player's horse | off        |
 | `playerTalk`   | "Talk" and focus chat on another player                   | off        |
 | `trespass`     | being inside private and prohibited areas (see below)     | off        |
+| `womensClothing` | men putting on clothing made for women (see below)      | off        |
 | `cooking`      | the prompt and use key at the game's fires                | on         |
 | `smoking`      | the prompt and use key at smokehouses and drying racks    | on         |
 | `npcChatter`   | the barks and lines of NPCs                               | on         |
@@ -45,6 +46,13 @@ player.SetInteraction("playerTalk", true); // this player only; Sdk.Null returns
 With `Interactions.set('smoking', false)`, the use key does nothing at smokehouses and drying racks,
 so your own hints are the only prompts there. To stop players gutting animals, call
 `kcds.characters.Npc.setHarvestTable({})`; see [NPCs](npcs.md).
+
+## Clothing of the other gender
+
+A woman may always wear clothing made for men, and it is fitted to her body. A man may put on clothing made for women only
+where you allow it, for everyone with `Interactions.set('womensClothing', true)` or for one player with
+`player.setInteraction('womensClothing', true)`. It is then fitted to his body the same way. Each player's game does the
+fitting from its own files, so there is nothing to download.
 
 ## Private areas
 
