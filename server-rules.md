@@ -100,6 +100,9 @@ The mouse wheel moves the third-person camera too, up to 4 m, and goes between t
 `ThirdPerson.setLimits({ maxDistance: 6, wheel: 'distance' })` changes that for everyone and
 `player.setThirdPersonLimits` for one player. Players can narrow it further in Settings > KCDS.
 
+Players can also choose free movement there: the body turns to the way they walk and the camera stays. It works out of
+combat unless you set `freeMovement` in the same limits to `'always'`, or to `'off'` to forbid it.
+
 ```js
 kcds.ui.ThirdPerson.setMode('disabled'); // 'allowed' is the default (F5 switches), or 'forced'
 kcds.ui.Freecam.setEnabled(false); // the game's photo mode on F1
