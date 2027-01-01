@@ -493,6 +493,7 @@ and `damping` how soon it comes to rest (4 by default). Things that belong toget
   material. Stream an `.mtl` with the colours you want.
 - A thing also stays on a garment that is fitted to the other gender, and goes with the cloth when a shape changes the body.
   At the largest shapes it can stand 2 to 3.5 cm further off the cloth.
+- A player wears up to 64 things at a time, from all layers together. Any more are not shown.
 - Beyond 30 m other players' things hang still.
 
 ## Keeping cuts and shapes
