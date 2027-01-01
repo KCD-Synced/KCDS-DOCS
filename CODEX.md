@@ -441,6 +441,7 @@ an object.
   [Markers and blips](https://kcdsynced.com/docs/markers), [Props](https://kcdsynced.com/docs/props),
   [Doors and gates](https://kcdsynced.com/docs/doors), [Stashes](https://kcdsynced.com/docs/stashes)
 - Gameplay: [Inventory and items](https://kcdsynced.com/docs/inventory), [Equipment](https://kcdsynced.com/docs/equipment),
+  [Cutting and reshaping clothes](https://kcdsynced.com/docs/worn-models),
   [Quests and conversations](https://kcdsynced.com/docs/quests-dialogue), [Shops and trade](https://kcdsynced.com/docs/vendors),
   [Crafting](https://kcdsynced.com/docs/crafting)
 - Client: [HUD and messages](https://kcdsynced.com/docs/client-ui), [Action hints](https://kcdsynced.com/docs/action-hints),

@@ -221,6 +221,10 @@ and to let go of it (0.2 by default). `firstPerson: { position, rotation }` is u
 first-person view, so an item can sit in view without changing what others see. `null` lets the hand go, and
 `player.handTargets` says where both hands are held. Everyone sees it, later joiners too.
 
+Since 1.4.0 `relativeTo: { player, cut }` makes the hand follow the blades of a cut in that player's clothes, wherever both
+of them stand: `x` then runs along the line, `y` to the left of it and `z` out of the cloth. `grip: 'hand'` holds the hand
+itself at the point instead of the item in it. See [Cutting and reshaping clothes](worn-models.md).
+
 ```js
 // The game's cup hold, with the mug raised in front of the chest, and higher in the player's own view.
 player.playAnimation('HoldItemRight', { tags: 'r_cup', loop: true });

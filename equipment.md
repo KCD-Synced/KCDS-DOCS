@@ -4,6 +4,8 @@ The server holds what a player wears, as part of their inventory. Each row (`Inv
 wears or holds. To dress or undress a player, change `equipped` through `kcds.players.Inventory.set`. Their game then dresses the body with
 its own equipment code and reports what is really worn.
 
+To cut or reshape what a player wears, without changing the inventory, see [Cutting and reshaping clothes](worn-models.md).
+
 ## Slots
 
 You do not name a slot. The game chooses from the class's armour type, which `Inventory.classes()` gives as `slot`. It is a name from the table

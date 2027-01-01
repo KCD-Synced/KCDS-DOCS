@@ -232,6 +232,7 @@ an example. Server scripts hear these unless marked (client), or (both) for both
 
 | Event                   | Arguments             | When                                                  |
 | ----------------------- | --------------------- | ----------------------------------------------------- |
+| `modelPieceFallen`      | `player, piece`       | A piece cut off a player's clothes lies on the ground, is held or is gone. |
 | `playerCarry`           | `carrier, carried`    | A player lifted a knocked-out player.                 |
 | `playerCarrying`        | `carrier, carried`    | A player is about to lift a knocked-out player.       |
 | `playerCarryingItem`    | `player, item, stack` | A player is about to pick up a carryable ground item. |
